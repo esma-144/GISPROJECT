@@ -30,3 +30,31 @@ As cities like Ankara grow quickly, new buildings and dense neighborhoods often 
 * **Open Data License:** All real-world map layers (parks, roads, and bus stops) are taken from OpenStreetMap (OSM) under the **Open Database License (ODbL)**. We credit OSM as our data source and exclude private or military areas since they are not open to the public.
 * **Data Privacy (KVKK):** Any user or citizen feedback records in our database are completely anonymous and use synthetic IDs (`user_id`). We do not store real names, home addresses, or personal phone numbers, which keeps the project aligned with **KVKK** data privacy rules.
 * **Data Limitations & Ethics:** Since OSM is created by volunteers, some neighborhoods might have missing park data. Our system treats low-park areas as zones that need further local checking rather than assuming there is zero greenery there.
+---
+
+### 5. Mini-World and Stakeholders (Actors)
+* **Mini-World Definition:** The system models urban public green spaces and pedestrian accessibility within the administrative boundaries of **Ankara, Turkey** (focusing on central districts such as Çankaya) for the year **2026**. It represents parks as spatial polygons, pedestrian paths/streets as line networks, public transit stops as point locations, and anonymous citizen feedback entries linked to specific parks.
+* **Stakeholders (Actors) & System Usage:**
+  1. **Citizen (General Public):** Searches for nearby parks, checks walking distance/time based on their walking speed profile (3 km/h or 5 km/h), and submits anonymous feedback about park conditions (e.g., maintenance or accessibility issues).
+  2. **Urban Planner / GIS Engineer:** Runs spatial queries to calculate green space area per capita, generates 300 m and 500 m buffer zones, identifies underserved neighborhoods, and exports maps for SDG 11.7.1 reporting.
+  3. **Municipal Decision Maker:** Reviews district-level accessibility summaries and citizen feedback statistics to prioritize budgets for new parks or park renovations.
+  4. **System Administrator (DB Admin):** Manages the PostgreSQL/PostGIS database, imports updated OpenStreetMap layers, validates geometries, and maintains user access permissions.
+
+---
+
+### 6. System Requirements
+
+#### Requirements – I (Functional Requirements)
+* **FR1:** The system shall store and display spatial boundaries of administrative districts and public parks in Ankara.
+* **FR2:** Citizens shall be able to query the nearest accessible parks within a given walking distance (e.g., 300 m or 500 m).
+* **FR3:** The system shall calculate estimated walking times using two speed profiles: 5 km/h (standard) and 3 km/h (elderly/children).
+* **FR4:** Citizens shall be able to submit anonymous feedback or issue reports linked to a specific park.
+* **FR5:** Urban planners shall be able to compute the total park area ($m^2$) and green space ratio per district to evaluate SDG Indicator 11.7.1.
+* **FR6:** Municipal managers shall be able to filter parks based on their maintenance status and citizen feedback count.
+
+#### Requirements – II (Technical & Data Requirements)
+* **TR1 (Database & Spatial Extension):** The system shall use **PostgreSQL** with the **PostGIS** extension to store and query vector geometries (`Polygon`, `LineString`, `Point`).
+* **TR2 (Coordinate Reference System):** All spatial layers shall be standardized to **WGS 84 (EPSG:4326)** for storage and projected to **TUREF / TM30 (EPSG:5254)** when performing accurate area ($m^2$) and distance (meter) calculations.
+* **TR3 (Real-World Data Integration):** Park polygons, road segments, and transit stops shall be imported from real-world **OpenStreetMap (OSM)** datasets for Ankara.
+* **TR4 (Data Volume):** Each core entity table in the database shall contain at least **200 records** to support realistic spatial query testing.
+* **TR5 (Data Integrity):** Primary keys (`PK`), foreign keys (`FK`), and spatial indexes (`GIST`) shall be enforced across all tables to ensure fast spatial joins.
